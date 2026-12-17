@@ -1,9 +1,6 @@
 name: Build Luxtorpeda
-
 on:
-  push:
-    tags:
-        - 'v*'
+  push: null
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -11,9 +8,11 @@ jobs:
     - name: Checkout
       uses: actions/checkout@v4
     - name: Install Rust
-      run: |
-        rustup toolchain install 1.87.0 --profile minimal --no-self-update
-        rustup default 1.87.0
+      run: 'rustup toolchain install 1.80.0 --profile minimal --no-self-update
+
+        rustup default 1.80.0
+
+        '
       shell: bash
     - name: Use rust cache
       uses: Swatinem/rust-cache@v2
@@ -23,7 +22,7 @@ jobs:
     - name: Install Godot
       uses: chickensoft-games/setup-godot@v2
       with:
-        version: 4.4.1
+        version: 4.2.2
         use-dotnet: false
         include-templates: true
     - name: Build
@@ -43,7 +42,8 @@ jobs:
         name: luxtorpeda.tar.xz.sha512
         path: ./luxtorpeda.tar.xz.sha512
   deploy:
-    needs: [build]
+    needs:
+    - build
     runs-on: ubuntu-latest
     steps:
     - name: Download Artifact
@@ -54,25 +54,30 @@ jobs:
     - name: Download SHA Artifact
       uses: actions/download-artifact@v4
       with:
-        name:  luxtorpeda.tar.xz.sha512
+        name: luxtorpeda.tar.xz.sha512
         path: ./
     - name: Rename Artifacts for Release Prep
-      run: |
-        mv luxtorpeda.tar.xz luxtorpeda-${{ github.ref_name }}.tar.xz
+      run: 'mv luxtorpeda.tar.xz luxtorpeda-${{ github.ref_name }}.tar.xz
+
         mv luxtorpeda.tar.xz.sha512 luxtorpeda-${{ github.ref_name }}.tar.xz.sha512
+
+        '
     - name: Update name inside the checksum file
-      run: sed -i 's/luxtorpeda.tar.xz/luxtorpeda-${{ github.ref_name }}.tar.xz/g' luxtorpeda-${{ github.ref_name }}.tar.xz.sha512
+      run: sed -i 's/luxtorpeda.tar.xz/luxtorpeda-${{ github.ref_name }}.tar.xz/g' luxtorpeda-${{ github.ref_name
+        }}.tar.xz.sha512
     - name: Create Release
       id: create_release
-      uses: softprops/action-gh-release@v2.2.2
+      uses: softprops/action-gh-release@v2.2.1
       env:
         GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       with:
-          tag_name: ${{ github.ref_name }}
-          name: ${{ github.ref_name }}
-          draft: false
-          prerelease: false
-          generate_release_notes: true
-          files: |
-            luxtorpeda-${{ github.ref_name }}.tar.xz
-            luxtorpeda-${{ github.ref_name }}.tar.xz.sha512
+        tag_name: ${{ github.ref_name }}
+        name: ${{ github.ref_name }}
+        draft: false
+        prerelease: false
+        generate_release_notes: true
+        files: 'luxtorpeda-${{ github.ref_name }}.tar.xz
+
+          luxtorpeda-${{ github.ref_name }}.tar.xz.sha512
+
+          '
